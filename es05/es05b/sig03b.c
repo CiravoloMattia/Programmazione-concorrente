@@ -1,9 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <signal.h>
 #include <unistd.h>
+#include <signal.h>
 
-// Unico gestore per tutti i segnali
 void gestore_segnali(int sig) {
     if (sig == SIGUSR1) {
         printf("\nSegnale 1 ricevuto - LED VERDE acceso\n");
@@ -15,18 +14,23 @@ void gestore_segnali(int sig) {
         printf("\nTerminazione richiesta dall'utente\n");
         exit(0);
     }
+
+    // Ri-registra i segnali così non si disattivano dopo il primo utilizzo
+    signal(SIGUSR1, gestore_segnali);
+    signal(SIGUSR2, gestore_segnali);
 }
 
 int main() {
-    // Colleghiamo i tre segnali allo stesso handler
+    // Colleghiamo i tre segnali alla stessa funzione gestore
     signal(SIGUSR1, gestore_segnali);
     signal(SIGUSR2, gestore_segnali);
     signal(SIGINT, gestore_segnali);
 
-    // Stampiamo il PID per facilitare i test da un altro terminale
-    printf("Programma in ascolto. Il mio PID è: %d\n", getpid());
+    // Stampiamo il PID per comodità
+    printf("Programma avviato. PID: %d\n", getpid());
+    printf("In attesa di segnali (SIGUSR1, SIGUSR2, SIGINT)...\n");
 
-    // Loop infinito
+    // Loop infinito che aspetta i segnali senza consumare CPU
     while (1) {
         pause();
     }
